@@ -24,7 +24,7 @@ A browser extension for **Dynamics 365 / Dataverse** developers and administrato
 - **Dark mode** - toggle between light and dark theme from the top bar
 - **Quick Links** - star any tool to add it to your Favourites for instant access
 - **Auto-fill from context** - table name, record ID, and user email are pre-filled from the active D365 page wherever possible
-- **All runs in your session** - everything executes in the active session of the logged in user, no separate credentials needed
+- **Runs in your session** - Dataverse tools execute in the active session of the logged in user, no separate credentials needed
 - **Interactive results** - all grids support search, sort, filter, resize, and direct record links
 
 ---
@@ -90,16 +90,25 @@ The **Quick Links** tab provides one-click shortcuts to commonly used D365 admin
 | Power Apps Admin | Your environment hub in Power Platform Admin Center |
 | Known Issues | Microsoft Power Platform known issues page |
 | D365 Diagnostics | D365 diagnostics page for the current environment |
+| Deprecations | Upcoming and recent deprecations from Microsoft documentation |
 
-All links open in a new tab. Quick Links requires a D365 page to be open to resolve the environment URLs.
+The admin links open in a new tab and require a D365 page to resolve environment URLs. Deprecations opens inside the extension and does not require a D365 page.
+
+---
+
+## Deprecations
+
+The **Deprecations** Quick Link fetches Microsoft's documentation for Dynamics 365, Customer Insights, Power Platform, and Power Pages. Upcoming changes appear first, sorted earliest first with undated future changes last, followed by dated mentions from the last 30 days, sorted latest first. Dates in referenced Markdown files are included. Use **Refresh** to reload the sources; unavailable sources are reported in the view.
+
+Dates are extracted automatically and can refer to announcements, removals, or other milestones. Month-only dates are included when any part of the month falls in the period. Explicitly planned future releases without a date are also shown when recognized, but the extraction may not capture every date format or undated change. Consult the linked Microsoft articles for complete details. This feature sends requests to `raw.githubusercontent.com` without Dynamics 365 credentials and does not require an active Dynamics 365 page.
 
 ---
 
 ## Requirements
 
 - **Browser:** Google Chrome or Microsoft Edge (Manifest V3)
-- **Environment:** Dynamics 365 CE / Dataverse model-driven app must be open in the active tab
-- The extension runs in the context of the D365 page using the `Xrm` API - it will not work on non-D365 pages
+- **Environment:** Dynamics 365 CE / Dataverse model-driven app must be open in the active tab for Dataverse tools
+- Dataverse tools run in the context of the D365 page using the `Xrm` API; the Deprecations Quick Link does not require a D365 page
 
 ---
 

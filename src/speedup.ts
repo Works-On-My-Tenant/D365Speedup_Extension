@@ -1,5 +1,6 @@
 
 import { render as renderFlowViz } from './flowVisualizer.js';
+import { renderDeprecations } from './deprecations.js';
 
 const TOOL_ICONS: Record<string, string> = {
   auditHistory:                `<svg viewBox="0 0 16 16" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5"/><polyline points="8,4.5 8,8 10.5,10"/></svg>`,
@@ -1670,7 +1671,7 @@ D365Speedup.Handlers = {
                 </div>
               </div>
               <div class="info-card-divider"></div>
-              <p class="info-card-privacy">Privacy: No data is collected or stored externally. All operations run directly in the active browser tab.</p>
+              <p class="info-card-privacy">Privacy: No data is collected or stored externally. Dataverse tools run in the active browser tab; Deprecations reads public Microsoft documentation.</p>
             </div>
           `;
           const wnHeader = contentArea.querySelector('#wnHeader') as HTMLElement;
@@ -2383,16 +2384,6 @@ D365Speedup.Handlers = {
     const baseUrl = (context.clientUrl || "").replace(/\/$/, "");
     const environmentId = context.environmentId || "";
 
-    if (!baseUrl) {
-      contentArea.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-icon">🔗</div>
-          <p>Open a Dynamics 365 page to use Quick Access.</p>
-        </div>
-      `;
-      return;
-    }
-
     const oldSolutionsUrl =
       `${baseUrl}/tools/solution/home_solution.aspx?etc=7100&utm_source=MakerPortal`;
 
@@ -2404,7 +2395,7 @@ D365Speedup.Handlers = {
       ? `https://admin.powerplatform.microsoft.com/manage/environments/environment/${environmentId}/hub`
       : `https://admin.powerplatform.microsoft.com`;
 
-    const links: { title: string; url: string; icon: string }[] = [
+    const links: { title: string; url: string; icon: string }[] = baseUrl ? [
       { title: "Advanced Find (Classic)", url: `${baseUrl}/main.aspx?pagetype=advancedfind`,                          icon: `<svg viewBox="0 0 16 16" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><circle cx="6.5" cy="6.5" r="4"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg>` },
       { title: "Solutions (Classic)",     url: oldSolutionsUrl,                                                       icon: `<svg viewBox="0 0 16 16" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M6 6h4M6 10h2"/></svg>` },
       { title: "Solutions (Modern)",      url: newSolutionsUrl,                                                       icon: `<svg viewBox="0 0 16 16" fill="none" stroke="#0891b2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>` },
@@ -2415,10 +2406,14 @@ D365Speedup.Handlers = {
       { title: "Power Apps Admin",        url: adminPowerAppsUrl,                                                     icon: `<svg viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L2 4v4c0 3.5 2.5 5.8 6 7 3.5-1.2 6-3.5 6-7V4z"/></svg>` },
       { title: "Known Issues",            url: "https://admin.powerplatform.microsoft.com/support/knownIssues",      icon: `<svg viewBox="0 0 16 16" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L1 13.5h14z"/><line x1="8" y1="6.5" x2="8" y2="9.5"/><circle cx="8" cy="11.5" r="0.5" fill="#f97316"/></svg>` },
       { title: "D365 Diagnostics",        url: `${baseUrl}/tools/diagnostics/diag.aspx`,                            icon: `<svg viewBox="0 0 16 16" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><polyline points="1,8 4,4 6,10 9,3 11,8 14,6"/></svg>` },
-    ];
+    ] : [];
 
     contentArea.innerHTML = `
       <div class="quick-grid">
+        <button type="button" class="quick-card" id="openDeprecations">
+          <span class="quick-icon">🔗</span>
+          <span class="quick-title">Deprecations</span>
+        </button>
         ${links.map((l) => `
           <div class="quick-card" data-url="${l.url}">
             <div class="quick-icon">${l.icon}</div>
@@ -2426,9 +2421,14 @@ D365Speedup.Handlers = {
           </div>
         `).join("")}
       </div>
+      ${baseUrl ? "" : '<p class="quick-context-note">Open a Dynamics 365 page to use the other Quick Links.</p>'}
     `;
 
-    contentArea.querySelectorAll(".quick-card").forEach((card) => {
+    contentArea.querySelector("#openDeprecations")?.addEventListener("click", () => {
+      renderDeprecations(contentArea, () => { void D365Speedup.Handlers.renderQuickAccess(); });
+    });
+
+    contentArea.querySelectorAll(".quick-card[data-url]").forEach((card) => {
       card.addEventListener("click", () => {
         const url = (card as HTMLElement).dataset.url;
         if (url) chrome.tabs.create({ url });
