@@ -56,6 +56,7 @@ A browser extension for **Dynamics 365 / Dataverse** developers and administrato
 | **Table Columns** | List every column on a table with type, display name, schema, and type-specific metadata. | [Docs](docs/table-columns.md) |
 | **Relationship Diagram Schema** | Generate a Mermaid ER diagram of table relationships in a solution. Copied to clipboard instantly. | [Docs](docs/generate-relationship-diagram.md) |
 | **Find Field on Form** | Locate every occurrence of a field on an open record form with tab, section, visibility, and position details. | [Docs](docs/find-field-on-form.md) |
+| **Logical Names Viewer** | Show field, tab, and section names as badges on the open record form. | See below |
 
 ### 🛡️ Security & Access
 
@@ -70,7 +71,15 @@ A browser extension for **Dynamics 365 / Dataverse** developers and administrato
 | Tool | Description | Docs |
 |------|-------------|------|
 | **Plugin Table Trace Logs** | View recent plugin execution trace logs for a table within a configurable time window. | [Docs](docs/plugin-trace-logs.md) |
+| **Impersonation** | Search active users and start or stop tab-scoped Dataverse Web API impersonation. Requires the Act on Behalf of Another User privilege. | See below |
+| **Flags** | Open the active Dynamics 365 page in a new tab with selected troubleshooting flags. | See below |
 | **Flows Health Check** | Live run dashboard for all cloud flows - total runs, success vs failure, last run status, and last error. Includes Flow Visualizer for structural breakdown of any flow. | [Docs](docs/flow-health-check.md) |
+
+---
+
+## Transfer favorites
+
+On the **Favorites** tab, click **Export favorites** to download a JSON file containing your selected tool IDs. In another browser profile with D365 SpeedUp installed, open **Favorites**, click **Import favorites**, and select that file. Imported favorites are merged with existing favorites; duplicates are ignored. IDs not available in the destination version are retained for a future update.
 
 ---
 
@@ -96,9 +105,46 @@ The admin links open in a new tab and require a D365 page to resolve environment
 
 ---
 
+## Impersonation
+
+Open **Troubleshooting > Impersonation** on an HTTPS Dynamics 365 model-driven app. Search by name or email (at least two characters), select a different active user, then click **Start impersonation**. Results show up to 25 users with Microsoft Entra object IDs; narrow the search if needed.
+
+The extension checks the selected identity using a read-only `EqualUserId` filter on system users before adding a tab- and environment-scoped session rule that sets `CallerObjectId` on `/api/data/v*/` requests. A second request without an explicit header checks the browser rule; a failed check rolls the rule back (cleanup failures are reported with Stop available to retry). The signed-in account needs **Act on Behalf of Another User** (`prvActOnBehalfOfAnotherUser`); effective privileges are the intersection of the caller's and selected user's privileges. Verification also requires the effective user to be able to read their own system user record.
+
+An **IM** toolbar badge and the tool's status indicate an active rule. Use **Refresh status** after reopening the tool, and **Stop impersonation** when finished. Rules survive extension service-worker restarts, are removed when the tab closes, and expire when the browser session ends or the extension updates. Access uses the existing temporary `activeTab` host permission; navigating away from the environment revokes that access. Reopen the extension from its toolbar icon to grant access again.
+
+This affects subsequent Dataverse Web API requests only: it does **not** sign in as the other user, change cached page permissions, or fully reproduce their forms, navigation, or non-Web-API operations. Reload the page after starting or stopping if needed to refresh displayed data. **Writes are real operations**, so prefer a test environment.
+
+---
+
+## Logical Names Viewer
+
+Open a Dynamics 365 record form, select **Metadata & Dev > Logical Names Viewer**, and click **Show logical names**. Badges show field logical names and tab and section names without changing the existing labels. Repeat Show to include items loaded later.
+
+To undo, click **Remove badges**. These changes are temporary and reloading the page resets them. Badge placement depends on unsupported Dynamics page markup and may vary or fail for some layouts, hidden or unloaded items, header, quick view, and business process flow controls. The result reports items that could not be matched; reload or run Show again if the form rerenders.
+
+---
+
+## Flags
+
+Open **Troubleshooting > Flags**, select one or more options, and choose **Open with selected flags**. The active HTTPS Dynamics 365 page opens in a new tab with the selected flags set to `true` and comma-separated in one `flags` parameter. Existing flags, other query parameters and the page fragment are retained; selected flags replace their existing values. The original tab is unchanged.
+
+| Flag | Purpose |
+|------|---------|
+| `FCB.EnableModernAuditHistoryGrid` | Requests the modern audit history grid. |
+| `DisableFormHandlers` | Disables form event handlers, including business rules. |
+| `DisableWebResourceControls` | Disables web resource controls on the form. |
+| `DisableFormLibraries` | Prevents form JavaScript libraries from loading. |
+| `DisableGridHandlers` | Intended to disable grid event handlers. |
+| `DisableViewScripts` | Intended to disable view scripts. |
+
+These are troubleshooting options, not permanent configuration changes. Behavior and availability may vary by environment; disabling scripts may disrupt form behavior. Microsoft recommends trying form troubleshooting flags one at a time; see [Troubleshoot form issues](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/troubleshoot-forms).
+
+---
+
 ## Deprecations
 
-The **Deprecations** Quick Link fetches Microsoft's documentation for Dynamics 365, Customer Insights, Power Platform, and Power Pages. Upcoming changes appear first, sorted earliest first with undated future changes last, followed by dated mentions from the last 30 days, sorted latest first. Dates in referenced Markdown files are included. Use **Refresh** to reload the sources; unavailable sources are reported in the view.
+The **Deprecations** Quick Link fetches Microsoft's documentation for Dynamics 365, Customer Insights, Power Platform, and Power Pages. Upcoming changes appear first, sorted earliest first with undated future changes last, followed by dated mentions from the last 30 days, sorted latest first. Dates in referenced Markdown files are included. Use **Refresh** to reload the sources; unavailable sources and their errors, including HTTP status codes when available, are reported in the view.
 
 Dates are extracted automatically and can refer to announcements, removals, or other milestones. Month-only dates are included when any part of the month falls in the period. Explicitly planned future releases without a date are also shown when recognized, but the extraction may not capture every date format or undated change. Consult the linked Microsoft articles for complete details. This feature sends requests to `raw.githubusercontent.com` without Dynamics 365 credentials and does not require an active Dynamics 365 page.
 

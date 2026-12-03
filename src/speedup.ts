@@ -1,6 +1,10 @@
 
 import { render as renderFlowViz } from './flowVisualizer.js';
 import { renderDeprecations } from './deprecations.js';
+import { renderImpersonation } from './impersonation.js';
+import { renderFlags } from './flags.js';
+import { renderFormLogicalNames } from './formLogicalNamesPanel.js';
+import { exportFavorites, importFavorites, mergeFavorites } from './favoritesTransfer.js';
 
 const TOOL_ICONS: Record<string, string> = {
   auditHistory:                `<svg viewBox="0 0 16 16" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5"/><polyline points="8,4.5 8,8 10.5,10"/></svg>`,
@@ -15,10 +19,13 @@ const TOOL_ICONS: Record<string, string> = {
   listTableAttributes:         `<svg viewBox="0 0 16 16" fill="none" stroke="#0891b2" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="2" width="14" height="12" rx="1"/><line x1="1" y1="6" x2="15" y2="6"/><line x1="5" y1="6" x2="5" y2="14"/><line x1="10" y1="6" x2="10" y2="14"/></svg>`,
   generateRelationshipDiagram: `<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="8" r="1.6" fill="#a855f7"/><circle cx="8" cy="2" r="1.6" fill="#a855f7"/><circle cx="8" cy="14" r="1.6" fill="#a855f7"/><circle cx="14" cy="8" r="1.6" fill="#a855f7"/><line x1="3.5" y1="7.2" x2="6.4" y2="3.2" stroke="#a855f7" stroke-width="1.2"/><line x1="3.5" y1="8.8" x2="6.4" y2="12.8" stroke="#a855f7" stroke-width="1.2"/><line x1="9.6" y1="3.2" x2="12.5" y2="7.2" stroke="#a855f7" stroke-width="1.2"/><line x1="9.6" y1="12.8" x2="12.5" y2="8.8" stroke="#a855f7" stroke-width="1.2"/></svg>`,
   findFieldOnForm:             `<svg viewBox="0 0 16 16" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><circle cx="6.5" cy="6.5" r="4"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg>`,
+  showFormLogicalNames:        `<svg viewBox="0 0 16 16" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 3h12M2 8h7M2 13h12"/><path d="M11 7l3 2-3 2"/></svg>`,
   searchUsersByRole:           `<svg viewBox="0 0 16 16" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="5" r="2.5"/><path d="M1 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5"/><circle cx="12.5" cy="5" r="1.8"/><path d="M12.5 9.2c2.2 0 3.5 1.2 3.5 3.3"/></svg>`,
   getUserDetails:              `<svg viewBox="0 0 16 16" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg>`,
   privilegeChecker:            `<svg viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L2 4v4c0 3.5 2.5 5.8 6 7 3.5-1.2 6-3.5 6-7V4z"/><polyline points="5.5,8 7,9.5 10.5,6"/></svg>`,
   pluginTraceLogs:             `<svg viewBox="0 0 16 16" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="1" width="10" height="13" rx="1.5"/><line x1="5.5" y1="5" x2="10.5" y2="5"/><line x1="5.5" y1="8" x2="10.5" y2="8"/><line x1="5.5" y1="11" x2="8.5" y2="11"/></svg>`,
+  flags:                       `<svg viewBox="0 0 16 16" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 15V1.5M3 2h9l-2 3 2 3H3"/></svg>`,
+  impersonation:               `<svg viewBox="0 0 16 16" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg>`,
   flowHealth:                  `<svg viewBox="0 0 16 16" fill="none" stroke="#ec4899" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 13.5C8 13.5 1.5 9.5 1.5 5.8a3.1 3.1 0 0 1 5.5-2A3.1 3.1 0 0 1 14.5 5.8c0 3.7-6.5 7.7-6.5 7.7z"/></svg>`,
 };
 
@@ -1750,24 +1757,14 @@ D365Speedup.Handlers = {
     }
   },
 
-  renderFavoritesInMain: async function (): Promise<void> {
+  renderFavoritesInMain: async function (message = ""): Promise<void> {
     const { configData } = D365Speedup.State;
     const { contentArea, contentTitle } = D365Speedup.DOM;
     const favorites: string[] = await D365Speedup.Storage.getFavorites();
 
     contentTitle.innerHTML = ``;
 
-    if (!favorites.length) {
-      contentArea.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-icon">⚡</div>
-          <p>Browse tools from the <strong>☰</strong> icon in the top right corner,<br/>then use <strong>★</strong> to pin your favourites here.</p>
-        </div>`;
-      return;
-    }
-
     const allSnippets = configData.flatMap((c: Category) => c.snippets);
-
     const cardsHTML = favorites.map((favId: string) => {
       const snippet = allSnippets.find((s: Snippet) => s.id === favId);
       if (!snippet) return "";
@@ -1785,9 +1782,83 @@ D365Speedup.Handlers = {
       `;
     }).join("");
 
-    contentArea.innerHTML = `<div class="favorites-grid">${cardsHTML}</div>`;
+    contentArea.innerHTML = `
+      <p class="favorites-message" role="status"></p>
+      <p class="favorites-message error-box" role="alert" hidden></p>
+      ${cardsHTML ? `<div class="favorites-grid">${cardsHTML}</div>` : `
+        <div class="empty-state">
+          <div class="empty-state-icon">⚡</div>
+          <p>Browse tools from the <strong>☰</strong> icon in the top right corner,<br/>then use <strong>★</strong> to pin your favourites here.</p>
+        </div>`}
+      <div class="favorites-transfer">
+        <button type="button" class="btn-secondary favorites-transfer-btn" id="exportFavorites" aria-label="Export favorites" title="Export favorites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg></button>
+        <button type="button" class="btn-secondary favorites-transfer-btn" id="importFavorites" aria-label="Import favorites" title="Import favorites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M4 17v3h16v-3"/></svg></button>
+        <input type="file" id="favoritesFile" accept=".json,application/json" hidden>
+      </div>`;
 
-    document.querySelectorAll(".fav-card").forEach((card) => {
+    const exportButton = contentArea.querySelector<HTMLButtonElement>("#exportFavorites")!;
+    const importButton = contentArea.querySelector<HTMLButtonElement>("#importFavorites")!;
+    const fileInput = contentArea.querySelector<HTMLInputElement>("#favoritesFile")!;
+    const status = contentArea.querySelector<HTMLElement>('[role="status"]')!;
+    const error = contentArea.querySelector<HTMLElement>('[role="alert"]')!;
+    status.textContent = message;
+    const setBusy = (busy: boolean): void => { exportButton.disabled = importButton.disabled = busy; };
+    const showError = (cause: unknown): void => {
+      console.error("[D365SpeedUp] Favorites transfer failed:", cause);
+      status.textContent = "";
+      error.textContent = cause instanceof Error ? cause.message : String(cause);
+      error.hidden = false;
+    };
+
+    exportButton.addEventListener("click", async () => {
+      setBusy(true);
+      error.hidden = true;
+      try {
+        const data = exportFavorites(await D365Speedup.Storage.getFavorites());
+        const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "d365-speedup-favorites.json";
+        document.body.appendChild(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        status.textContent = "Favorites export started.";
+      } catch (cause) {
+        showError(cause);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    importButton.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      setBusy(true);
+      error.hidden = true;
+      try {
+        if (file.size > 1024 * 1024) throw new Error("The favorites file is too large (maximum 1 MB).");
+        const imported = importFavorites(await file.text());
+        const existing: string[] = await D365Speedup.Storage.getFavorites();
+        const merged = mergeFavorites(existing, imported);
+        await D365Speedup.Storage.saveFavorites(merged);
+        const unavailable = imported.filter(id => !allSnippets.some((snippet: Snippet) => snippet.id === id)).length;
+        const added = merged.length - new Set(existing).size;
+        const result = `Imported ${added} new favorite(s).${unavailable ? ` ${unavailable} unavailable in this version retained for later.` : ""}`;
+        if (importButton.isConnected) await D365Speedup.Handlers.renderFavoritesInMain(result);
+      } catch (cause) {
+        showError(cause);
+      } finally {
+        fileInput.value = "";
+        setBusy(false);
+      }
+    });
+
+    contentArea.querySelectorAll(".fav-card").forEach((card) => {
       const id = (card as HTMLElement).dataset.id!;
       card.addEventListener("click", () => {
         const snippet = allSnippets.find((s: Snippet) => s.id === id);
@@ -1795,7 +1866,7 @@ D365Speedup.Handlers = {
       });
     });
 
-    document.querySelectorAll(".fav-remove").forEach((btn) => {
+    contentArea.querySelectorAll(".fav-remove").forEach((btn) => {
       btn.addEventListener("click", async (e: Event) => {
         e.stopPropagation();
         const id = (btn as HTMLElement).parentElement!.parentElement!.dataset.id!;
@@ -2020,7 +2091,16 @@ D365Speedup.Handlers = {
       }
 
       try {
-        await D365Speedup.Core.runSnippet();
+        if (snippet.id === "impersonation") renderImpersonation(contentArea);
+        else if (snippet.id === "flags") renderFlags(contentArea);
+        else if (snippet.id === "showFormLogicalNames") {
+          renderFormLogicalNames(contentArea, async action => {
+            const result = await D365Speedup.Core.runPageSnippet(snippet.script, { action });
+            if (typeof result !== "string") throw new Error("No response from the Dynamics page.");
+            return result;
+          });
+        }
+        else await D365Speedup.Core.runSnippet();
       } finally {
         const spinner = contentArea.querySelector(".loading-state");
         if (spinner) {
@@ -2511,17 +2591,17 @@ D365Speedup.Storage = {
   FAVORITE_KEY: "favorites",
 
   getFavorites: async function (): Promise<string[]> {
-    return new Promise((resolve) => {
-      chrome.storage.local.get([D365Speedup.Storage.FAVORITE_KEY], (result: Record<string, any>) => {
-        resolve(result[D365Speedup.Storage.FAVORITE_KEY] || []);
-      });
-    });
+    const result = await chrome.storage.local.get([D365Speedup.Storage.FAVORITE_KEY]);
+    const favorites = result[D365Speedup.Storage.FAVORITE_KEY];
+    if (favorites === undefined) return [];
+    if (!Array.isArray(favorites) || !favorites.every((id: unknown) => typeof id === "string")) {
+      throw new Error("Stored favorites are invalid.");
+    }
+    return favorites;
   },
 
   saveFavorites: async function (favorites: string[]): Promise<void> {
-    return new Promise((resolve) => {
-      chrome.storage.local.set({ [D365Speedup.Storage.FAVORITE_KEY]: favorites }, resolve);
-    });
+    await chrome.storage.local.set({ [D365Speedup.Storage.FAVORITE_KEY]: favorites });
   },
 
   toggleFavorite: async function (id: string): Promise<string[]> {
@@ -2545,6 +2625,22 @@ D365Speedup.Storage = {
 // ============================================================================
 D365Speedup.Core = {
 
+  runPageSnippet: async function (script: string, values: Record<string, string>): Promise<unknown> {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) throw new Error("Cannot find the active tab. Open a Dynamics 365 record form.");
+    const [response] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: D365Speedup.Constants.PAGE_WORLD,
+      func: async (url: string, input: Record<string, string>) => {
+        const module = await import(url);
+        return await module.run(input);
+      },
+      args: [chrome.runtime.getURL(script), values],
+    });
+    if (!response) throw new Error("No response from the Dynamics page.");
+    return response.result;
+  },
+
   runSnippet: async function (): Promise<void> {
     const snippet = D365Speedup.State.selectedSnippet;
     if (!snippet) return;
@@ -2567,23 +2663,13 @@ D365Speedup.Core = {
     });
 
     try {
-      const moduleUrl = chrome.runtime.getURL(snippet.script);
-
       if (snippet.runMode === "extension") {
+        const moduleUrl = chrome.runtime.getURL(snippet.script);
         const module = await import(moduleUrl);
         const result = await module.run(values);
         D365Speedup.Core.renderOutput(result, snippet.outputType, snippet.outputSubType);
       } else if (snippet.runMode === "page") {
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        const [{ result }] = await chrome.scripting.executeScript({
-          target: { tabId: tab.id! },
-          world: D365Speedup.Constants.PAGE_WORLD,
-          func: async (url: string, values: Record<string, string>) => {
-            const module = await import(url);
-            return await module.run(values);
-          },
-          args: [moduleUrl, values],
-        });
+        const result = await D365Speedup.Core.runPageSnippet(snippet.script, values);
         D365Speedup.Core.renderOutput(result, snippet.outputType, snippet.outputSubType);
       }
     } catch (err: any) {
@@ -2826,8 +2912,9 @@ D365Speedup.Handlers.Onload = async function (): Promise<void> {
           <img src="assets/icon48.png" alt="D365 SpeedUp" class="not-d365-logo" />
           <div class="not-d365-title">Not a Dynamics 365 page</div>
           <div class="not-d365-sub">Navigate to a Dynamics 365 app and open this panel again.</div>
-          ${!inSidebar ? `<button class="not-d365-close" onclick="window.close()">Close</button>` : ""}
+          ${!inSidebar ? `<button class="not-d365-close">Close</button>` : ""}
         </div>`;
+      document.querySelector(".not-d365-close")?.addEventListener("click", () => window.close());
       return;
     }
   } catch {

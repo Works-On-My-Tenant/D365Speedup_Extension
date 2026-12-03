@@ -483,6 +483,13 @@
         "runMode": "page"
       },
       {
+        "id": "showFormLogicalNames",
+        "title": "Logical Names Viewer",
+        "description": "Show badges for field, tab, and section names on the open record form.",
+        "script": "dist/showFormLogicalNames.js",
+        "runMode": "page"
+      },
+      {
         "id": "findFieldOnForm",
         "title": "Find Field on Form",
         "description": "Finds all occurrences of a field (by logical name) on the currently open record form - shows which tabs, sections, and controls contain it, and their visibility.",
@@ -670,6 +677,18 @@
     "categoryIcon": "🐞",
     "description": "Tools for investigating errors, reviewing trace logs, and diagnosing performance or execution issues.",
     "snippets": [{
+      "id": "flags",
+      "title": "Flags",
+      "description": "Open the current Dynamics page in a new tab with selected troubleshooting flags.",
+      "inputs": [],
+      "script": "dist/flags.js"
+    }, {
+      "id": "impersonation",
+      "title": "Impersonation",
+      "description": "Run this tab's Dataverse Web API requests as another user, with explicit start and stop controls.",
+      "inputs": [],
+      "script": "dist/impersonation.js"
+    }, {
   "id": "pluginTraceLogs",
   "title": "Plugin Table Trace Logs",
   "description": "Retrieve plugin trace logs for a table within a time window.",

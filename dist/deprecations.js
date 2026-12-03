@@ -207,7 +207,10 @@ export function renderDeprecations(container, onBack) {
                 entries.push(...outcome.value);
             else {
                 console.error(`Unable to load ${sources[index].name} deprecations:`, outcome.reason);
-                failures.push(sources[index].name);
+                const reason = outcome.reason instanceof Error
+                    ? (outcome.reason.name === "AbortError" ? "Request timed out" : outcome.reason.message)
+                    : String(outcome.reason);
+                failures.push(`${sources[index].name} (${reason})`);
             }
         });
         const now = new Date();
@@ -223,9 +226,14 @@ export function renderDeprecations(container, onBack) {
             return a.start - b.start || compareNames(a, b);
         });
         recent.sort((a, b) => b.start - a.start || compareNames(a, b));
-        status.textContent = failures.length
-            ? `Could not load: ${failures.join(", ")}. Results are incomplete; refresh to retry.`
-            : `${entries.length} ${entries.length === 1 ? "change" : "changes"} found.`;
+        if (failures.length) {
+            status.className = "deprecations-note error-box";
+            const availability = failures.length === sources.length ? "No sources could be loaded." : "Results are incomplete.";
+            status.textContent = `Could not load: ${failures.join("; ")}. ${availability} Refresh to retry.`;
+        }
+        else {
+            status.textContent = `${entries.length} ${entries.length === 1 ? "change" : "changes"} found.`;
+        }
         const renderGroup = (heading, group) => {
             list.append(element("h3", "deprecations-group-title", `${heading} (${group.length})`));
             if (!group.length)
@@ -243,7 +251,9 @@ export function renderDeprecations(container, onBack) {
                 list.append(card);
             }
         };
-        renderGroup("Upcoming", upcoming);
-        renderGroup("Last 30 days", recent);
+        if (failures.length < sources.length) {
+            renderGroup("Upcoming", upcoming);
+            renderGroup("Last 30 days", recent);
+        }
     });
 }

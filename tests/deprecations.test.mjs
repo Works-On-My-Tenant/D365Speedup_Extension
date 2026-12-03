@@ -100,9 +100,10 @@ test("renders successful sources and reports failed sources without interpreting
   const older = new Date();
   older.setDate(older.getDate() - 10);
   const olderDate = older.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const markdown = `## Safe title\nEffective December 1, 2999, <script>alert('x')</script> is removed.\n## Earlier future\nRemoved on January 1, 2998.\n## Recent change\nDeprecated on ${pastDate}.\n## Older change\nDeprecated on ${olderDate}.\n## Undated change\nIt will be removed in a future release.`;
   globalThis.fetch = async (url) => url.includes("deprecations-sales.md")
-    ? new Response("", { status: 503 })
-    : new Response(`## Safe title\nEffective December 1, 2999, <script>alert('x')</script> is removed.\n## Earlier future\nRemoved on January 1, 2998.\n## Recent change\nDeprecated on ${pastDate}.\n## Older change\nDeprecated on ${olderDate}.\n## Undated change\nIt will be removed in a future release.`);
+    ? new Response("[!INCLUDE [body](missing-test.md)]")
+    : url.includes("missing-test.md") ? new Response("", { status: 503 }) : new Response(markdown);
   console.error = () => {};
   try {
     const container = new Element();
@@ -113,7 +114,8 @@ test("renders successful sources and reports failed sources without interpreting
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
     const panel = container.children[0];
-    assert.match(panel.children[2].textContent, /Could not load: Dynamics 365 Sales/);
+    assert.match(panel.children[2].textContent, /Could not load: Dynamics 365 Sales \(HTTP 503\).*Results are incomplete/);
+    assert.match(panel.children[2].className, /error-box/);
     const list = panel.children[3].children;
     assert.equal(list[0].textContent, "Upcoming (24)");
     assert.equal(list[25].textContent, "Last 30 days (16)");
@@ -124,10 +126,51 @@ test("renders successful sources and reports failed sources without interpreting
     assert.equal(list[17].children[0].textContent.endsWith("Future release (date not announced)"), true);
     assert.equal(list[26].children[1].textContent, "Recent change");
     assert.equal(list[34].children[1].textContent, "Older change");
+    globalThis.fetch = async () => new Response(markdown);
     panel.children[0].children[2].events.click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.match(container.children[0].children[2].textContent, /changes found/);
+    assert.doesNotMatch(container.children[0].children[2].className, /error-box/);
     container.children[0].children[0].children[0].events.click();
     assert.equal(returned, true);
     await new Promise((resolve) => setTimeout(resolve, 50));
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.document = originalDocument;
+    console.error = originalError;
+  }
+});
+
+test("reports HTTP and network errors without displaying empty results when all sources fail", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalDocument = globalThis.document;
+  const originalError = console.error;
+  class Element {
+    children = [];
+    isConnected = true;
+    textContent = "";
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; }
+    addEventListener() {}
+    setAttribute() {}
+  }
+  globalThis.document = { createElement: () => new Element() };
+  globalThis.fetch = async (url) => {
+    if (url.includes("deprecations-sales.md")) return new Response("", { status: 404 });
+    if (url.includes("deprecations-customer-service.md")) throw new TypeError("Failed to fetch");
+    return new Response("", { status: 503 });
+  };
+  console.error = () => {};
+  try {
+    const container = new Element();
+    renderDeprecations(container, () => {});
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const panel = container.children[0];
+    assert.match(panel.children[2].textContent, /Dynamics 365 Sales \(HTTP 404\)/);
+    assert.match(panel.children[2].textContent, /Dynamics 365 Customer Service \(Failed to fetch\)/);
+    assert.match(panel.children[2].textContent, /Dynamics 365 Field Service \(HTTP 503\)/);
+    assert.match(panel.children[2].textContent, /No sources could be loaded.*Refresh to retry/);
+    assert.equal(panel.children[3].children.length, 0);
   } finally {
     globalThis.fetch = originalFetch;
     globalThis.document = originalDocument;

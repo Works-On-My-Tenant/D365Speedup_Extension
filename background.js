@@ -1,3 +1,19 @@
+import { ImpersonationService } from "./dist/impersonationService.js";
+
+const impersonation = new ImpersonationService();
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== "impersonation" || sender.id !== chrome.runtime.id) return;
+  impersonation.handle(message).then(
+    status => sendResponse({ ok: true, status }),
+    error => {
+      console.error("[D365SpeedUp] Impersonation:", error);
+      sendResponse({ ok: false, error: error.message });
+    }
+  );
+  return true;
+});
+
 // background.js — MV3 service worker
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(e =>
   console.warn("[D365SpeedUp]", e.message)
@@ -46,6 +62,9 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 
 // Clean up when a tab is closed
 chrome.tabs.onRemoved.addListener(async (tabId) => {
+  await impersonation.handle({ action: "stop", tabId }).catch(error =>
+    console.error("[D365SpeedUp] Impersonation cleanup:", error)
+  );
   const openTabs = await getOpenTabs();
   if (openTabs.has(tabId)) {
     openTabs.delete(tabId);
