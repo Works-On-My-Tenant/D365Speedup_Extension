@@ -4,6 +4,8 @@ import { renderDeprecations } from './deprecations.js';
 import { renderImpersonation } from './impersonation.js';
 import { renderFlags } from './flags.js';
 import { renderFormLogicalNames } from './formLogicalNamesPanel.js';
+import { renderConsoleLog } from './consoleLog.js';
+import { renderPerformance } from './performance.js';
 import { exportFavorites, importFavorites, mergeFavorites } from './favoritesTransfer.js';
 
 const TOOL_ICONS: Record<string, string> = {
@@ -26,6 +28,8 @@ const TOOL_ICONS: Record<string, string> = {
   pluginTraceLogs:             `<svg viewBox="0 0 16 16" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="1" width="10" height="13" rx="1.5"/><line x1="5.5" y1="5" x2="10.5" y2="5"/><line x1="5.5" y1="8" x2="10.5" y2="8"/><line x1="5.5" y1="11" x2="8.5" y2="11"/></svg>`,
   flags:                       `<svg viewBox="0 0 16 16" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 15V1.5M3 2h9l-2 3 2 3H3"/></svg>`,
   impersonation:               `<svg viewBox="0 0 16 16" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg>`,
+  consoleLog:                  `<svg viewBox="0 0 16 16" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="m4 6 2 2-2 2m4 0h4"/></svg>`,
+  performance:                 `<svg viewBox="0 0 16 16" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 12a6 6 0 1 1 12 0"/><path d="M8 11l3-4"/><circle cx="8" cy="11" r="1"/></svg>`,
   flowHealth:                  `<svg viewBox="0 0 16 16" fill="none" stroke="#ec4899" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M8 13.5C8 13.5 1.5 9.5 1.5 5.8a3.1 3.1 0 0 1 5.5-2A3.1 3.1 0 0 1 14.5 5.8c0 3.7-6.5 7.7-6.5 7.7z"/></svg>`,
 };
 
@@ -2093,6 +2097,8 @@ D365Speedup.Handlers = {
       try {
         if (snippet.id === "impersonation") renderImpersonation(contentArea);
         else if (snippet.id === "flags") renderFlags(contentArea);
+        else if (snippet.id === "consoleLog") renderConsoleLog(contentArea);
+        else if (snippet.id === "performance") renderPerformance(contentArea);
         else if (snippet.id === "showFormLogicalNames") {
           renderFormLogicalNames(contentArea, async action => {
             const result = await D365Speedup.Core.runPageSnippet(snippet.script, { action });

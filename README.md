@@ -73,6 +73,8 @@ A browser extension for **Dynamics 365 / Dataverse** developers and administrato
 | **Plugin Table Trace Logs** | View recent plugin execution trace logs for a table within a configurable time window. | [Docs](docs/plugin-trace-logs.md) |
 | **Impersonation** | Search active users and start or stop tab-scoped Dataverse Web API impersonation. Requires the Act on Behalf of Another User privilege. | See below |
 | **Flags** | Open the active Dynamics 365 page in a new tab with selected troubleshooting flags. | See below |
+| **Performance** | View page navigation timings, resource count, and public IP. | See below |
+| **Console Log** | Capture and list errors from the active Dynamics 365 tab. | See below |
 | **Flows Health Check** | Live run dashboard for all cloud flows - total runs, success vs failure, last run status, and last error. Includes Flow Visualizer for structural breakdown of any flow. | [Docs](docs/flow-health-check.md) |
 
 ---
@@ -102,6 +104,22 @@ The **Quick Links** tab provides one-click shortcuts to commonly used D365 admin
 | Deprecations | Upcoming and recent deprecations from Microsoft documentation |
 
 The admin links open in a new tab and require a D365 page to resolve environment URLs. Deprecations opens inside the extension and does not require a D365 page.
+
+---
+
+## Performance
+
+Open **Troubleshooting > Performance** on a Dynamics 365 page. The panel displays browser navigation timings and the number of resource entries currently retained by the browser. Refresh after the page finishes loading. Timings cover the current document navigation, not subsequent form or view changes in the single-page app; they are not a complete measure of Dynamics rendering.
+
+The panel also requests your public IP from `api.ipify.org` when opened or refreshed. That service receives your network's public IP; no Dynamics data is sent to it. Adding the ipify host permission may require re-enabling the extension after an update.
+
+---
+
+## Console Log
+
+Open a Dynamics 365 page and select **Troubleshooting > Console Log**. Click **Start capture** and reproduce the problem; the list refreshes automatically while capture is active, or use **Refresh** for an immediate update. **Export** downloads the captured entries as JSON, **Clear** removes them, and **Stop capture** detaches the debugger. The viewer includes browser-buffered errors when available and errors captured while active, limited to the latest 200. Reload the page after starting to capture startup errors that are no longer buffered.
+
+The extension requires the browser's debugger permission, which may require re-enabling the extension after an update. A browser debugging banner appears during capture; opening DevTools or dismissing the banner may disconnect it. Some frames or workers may not be accessible. Logs can contain sensitive information and are kept in extension session storage only until the tab closes, the extension reloads, or the browser session ends. Exported files remain on your device until deleted. Capture stops when the tab leaves Dynamics 365 or its URL becomes inaccessible.
 
 ---
 

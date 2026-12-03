@@ -3,8 +3,8 @@
   "name": "D365 SpeedUp",
   "version": "1.2.4",
   "description": "Accelerate Dynamics 365 customization and development with smart tools and generators.",
-  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage", "sidePanel", "declarativeNetRequestWithHostAccess"],
-  "host_permissions": ["https://raw.githubusercontent.com/MicrosoftDocs/*"],
+  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage", "sidePanel", "declarativeNetRequestWithHostAccess", "debugger"],
+  "host_permissions": ["https://raw.githubusercontent.com/MicrosoftDocs/*", "https://api.ipify.org/*"],
 
   "background": {
     "service_worker": "background.js",

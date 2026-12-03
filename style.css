@@ -1204,6 +1204,85 @@ body.light-mode .warn-box-body {
     padding: 12px;
 }
 
+.performance-panel {
+    overflow-y: auto;
+    gap: 12px;
+    padding: 12px;
+}
+
+.performance-panel > * {
+    flex-shrink: 0;
+}
+
+.performance-panel p, .performance-panel h3 {
+    margin: 0;
+}
+
+.performance-panel button {
+    align-self: flex-start;
+}
+
+.performance-panel dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+}
+
+.performance-panel dd {
+    margin: 0;
+    text-align: right;
+}
+
+.performance-panel [role="status"] {
+    overflow-wrap: anywhere;
+}
+
+.console-log-panel {
+    padding: 12px;
+    gap: 10px;
+}
+
+.console-log-panel > p {
+    margin: 0;
+    flex-shrink: 0;
+    overflow-wrap: anywhere;
+}
+
+.console-log-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.console-log-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.console-log-list {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.console-log-entry {
+    border: 1px solid #777;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    padding: 8px;
+    overflow-wrap: anywhere;
+}
+
+.console-log-meta {
+    font-size: 11px;
+}
+
+.console-log-entry pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 6px 0 0;
+}
+
 .impersonation-panel > * {
     flex-shrink: 0;
 }

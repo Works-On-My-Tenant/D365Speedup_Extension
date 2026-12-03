@@ -677,11 +677,23 @@
     "categoryIcon": "🐞",
     "description": "Tools for investigating errors, reviewing trace logs, and diagnosing performance or execution issues.",
     "snippets": [{
+      "id": "performance",
+      "title": "Performance",
+      "description": "Measure page navigation timings and view the current public IP address.",
+      "inputs": [],
+      "script": "dist/performance.js"
+    }, {
       "id": "flags",
       "title": "Flags",
       "description": "Open the current Dynamics page in a new tab with selected troubleshooting flags.",
       "inputs": [],
       "script": "dist/flags.js"
+    }, {
+      "id": "consoleLog",
+      "title": "Console Log",
+      "description": "Capture and list console errors for the active Dynamics tab using the browser debugger.",
+      "inputs": [],
+      "script": "dist/consoleLog.js"
     }, {
       "id": "impersonation",
       "title": "Impersonation",

@@ -1,8 +1,23 @@
 import { ImpersonationService } from "./dist/impersonationService.js";
+import { ConsoleLogService } from "./dist/consoleLogService.js";
 
 const impersonation = new ImpersonationService();
+const consoleLog = new ConsoleLogService();
+
+chrome.debugger.onEvent.addListener((source, method, params) => consoleLog.onEvent(source, method, params));
+chrome.debugger.onDetach.addListener((source, reason) => consoleLog.onDetach(source, reason));
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "consoleLog" && sender.id === chrome.runtime.id) {
+    consoleLog.handle(message).then(
+      state => sendResponse({ ok: true, state }),
+      error => {
+        console.error("[D365SpeedUp] Console Log:", error);
+        sendResponse({ ok: false, error: error.message });
+      }
+    );
+    return true;
+  }
   if (message?.type !== "impersonation" || sender.id !== chrome.runtime.id) return;
   impersonation.handle(message).then(
     status => sendResponse({ ok: true, status }),
@@ -51,6 +66,11 @@ async function applyModeForTab(tabId) {
 
 // Re-apply mode after tab navigation
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.url || changeInfo.status === "loading" || changeInfo.status === "complete") {
+    consoleLog.checkNavigation(tabId, changeInfo.url).catch(error =>
+      console.error("[D365SpeedUp] Could not check console capture after navigation:", error)
+    );
+  }
   if (changeInfo.status !== "complete") return;
   applyModeForTab(tabId);
 });
@@ -62,6 +82,9 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 
 // Clean up when a tab is closed
 chrome.tabs.onRemoved.addListener(async (tabId) => {
+  await consoleLog.removeTab(tabId).catch(error =>
+    console.error("[D365SpeedUp] Console capture cleanup:", error)
+  );
   await impersonation.handle({ action: "stop", tabId }).catch(error =>
     console.error("[D365SpeedUp] Impersonation cleanup:", error)
   );
